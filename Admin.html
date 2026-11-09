@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--navy); }
+    .login form { width: min(420px, 100%); background: var(--card); border-radius: 22px; padding: 28px; display: grid; gap: 14px; }
+    header { background: var(--navy); color: #fff; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    header h1 { font-size: 22px; display: flex; gap: 10px; align-items: center; }
+    header h1 i { width: 36px; height: 36px; border-radius: 10px; background: var(--orange); color: var(--navy3); display: flex; align-items: center; justify-content: center; }
+    .bar { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 22px 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stats div { background: var(--card); border-radius: 16px; padding: 14px 16px; }
+    .stats b { display: block; font-size: 26px; font-weight: 800; }
+    .stats small { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tabs button { border: 0; background: var(--card); border-radius: 30px; padding: 8px 18px; font-weight: 700; }
+    .tabs button.on { background: var(--navy); color: #fff; }
+    .pane { display: none; padding-bottom: 50px; } .pane.on { display: block; }
+    .trip { background: var(--card); border-radius: 18px; margin-bottom: 14px; overflow: hidden; }
+    .trip > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 90px 1.4fr 1fr 220px auto; gap: 16px; align-items: center; padding: 16px 20px; }
+    .trip > summary::-webkit-details-marker { display: none; }
+    .trip .jam { font-family: "DM Mono"; font-size: 26px; font-weight: 500; }
+    .trip .occ { height: 10px; border-radius: 6px; background: var(--sky); overflow: hidden; margin-top: 4px; }
+    .trip .occ i { display: block; height: 100%; background: var(--orange); }
+    .trip[open] > summary { border-bottom: 2px dashed var(--line); }
+    .trip .isi { padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 26px; }
+    .mf { border-collapse: collapse; width: 100%; font-size: 14px; }
+    .mf th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 6px; border-bottom: 1.5px solid var(--line); }
+    .mf td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .mf .kr { font-family: "DM Mono"; font-weight: 500; font-size: 16px; }
+    .chk { width: 22px; height: 22px; accent-color: var(--green); }
+    .tblwrap { overflow-x: auto; }
+    .bk { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+    .box { background: var(--card); border-radius: 18px; padding: 20px; }
+    .box h3 { font-size: 18px; margin-bottom: 12px; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; border-bottom: 2px solid var(--navy); }
+    .bars div { flex: 1; background: var(--navy); border-radius: 4px 4px 0 0; position: relative; }
+    .bars div:nth-child(7n), .bars div:nth-child(7n-1) { background: var(--orange); }
+    .bars div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; margin-bottom: 4px; z-index: 2; }
+    .rk { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    @media print { body * { visibility: hidden; } .trip[open], .trip[open] * { visibility: visible; } .trip[open] { position: absolute; left: 0; top: 0; width: 100%; } }
+    @media (max-width: 1000px) { .trip > summary { grid-template-columns: 70px 1fr auto; } .trip > summary .x { display: none; } .trip .isi { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } .lap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form id="fLogin"><span class="tag k" style="justify-self:start">Operator</span><h1 style="font-size:34px">Masuk panel</h1><div class="muted">Manifest, konfirmasi bayar, dan check-in penumpang.</div>
+      <input class="input" type="password" name="password" placeholder="Password admin" required autocomplete="current-password"><button class="btn navy" id="btnLogin">Masuk</button></form>
+  </div>
+
+  <div id="vApp" hidden>
+    <header><div class="wrap"><h1><i id="icLogo"></i><span id="judul"></span></h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="<?= urlApp ?>" target="_blank">Landing page</a><button class="btn ghost sm" id="btnKeluar">Keluar</button></div></div></header>
+    <div class="wrap">
+      <div class="bar"><label class="field" style="width:200px"><span>Tanggal</span><input class="input" type="date" id="tgl"></label><button class="btn line sm" id="hariIni">Hari ini</button><button class="btn line sm" id="besok">Besok</button><button class="btn line sm" id="btnCsv"><span id="icDl"></span>Manifest CSV</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="tabs" id="tabs"><button data-t="trip" class="on">Keberangkatan</button><button data-t="lap">Laporan 30 hari</button></div>
+      <section class="pane on" id="p-trip"><div id="trips"></div></section>
+      <section class="pane" id="p-lap"><div id="lap"></div></section>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, O = null, BUKA = {};
+    try { TOKEN = sessionStorage.getItem('tok_travel'); } catch (e) {}
+    $('#icLogo').innerHTML = IK.bus; $('#icDl').innerHTML = IK.dl;
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_travel', t); } catch (x) {} return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_travel'); } catch (x) {} location.reload(); };
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    function muat(tgl) {
+      $$('.trip[open]').forEach(function (t) { BUKA[t.dataset.j] = 1; });
+      return rpc('getOperator', TOKEN, tgl || $('#tgl').value).then(function (d) {
+        O = d; $('#vLogin').hidden = true; $('#vApp').hidden = false; $('#judul').textContent = d.nama + ' · Operator'; $('#tgl').value = d.tanggal;
+        $('#stats').innerHTML = '<div><b>' + d.angka.keberangkatan + '</b><small>keberangkatan</small></div><div><b>' + d.angka.penumpang + '</b><small>penumpang lunas</small></div><div><b>' + d.angka.okupansi + '%</b><small>okupansi</small></div><div><b>' + rupiah(d.angka.omzet) + '</b><small>omzet lunas</small></div><div><b>' + d.angka.menunggu + '</b><small>menunggu bayar (semua tanggal)</small></div>';
+        $('#trips').innerHTML = d.trips.length ? d.trips.map(function (t) {
+          var terisi = []; t.manifest.forEach(function (m) { m.penumpang.forEach(function (p) { terisi.push(p.kursi); }); });
+          var lay = null; // denah diambil saat dibuka
+          return '<details class="trip" data-j="' + esc(t.jadwal) + '"' + (BUKA[t.jadwal] ? ' open' : '') + '><summary><span class="jam">' + t.berangkat + '</span><span><b>' + esc(t.asal) + ' &rarr; ' + esc(t.tujuan) + '</b><br><span class="muted" style="font-size:13px">' + esc(t.armada) + ' &middot; ' + esc(t.plat) + ' &middot; tiba ' + t.tiba + '</span></span>' +
+            '<span class="x"><span class="muted" style="font-size:13px">' + t.terisiLunas + ' lunas / ' + (t.totalKursi - t.sisa) + ' dipesan / ' + t.totalKursi + ' kursi</span><div class="occ"><i style="width:' + Math.round((t.totalKursi - t.sisa) / t.totalKursi * 100) + '%"></i></div></span>' +
+            '<span class="x">' + (t.buka ? '<span class="tag g">penjualan buka</span>' : '<span class="tag">penjualan tutup</span>') + '</span><span class="tag o">' + t.manifest.length + ' booking</span></summary>' +
+            '<div class="isi"><div class="dn" data-j="' + esc(t.jadwal) + '" data-terisi="' + esc(terisi.join(',')) + '"></div><div class="tblwrap"><table class="mf"><tr><th>Kursi</th><th>Penumpang</th><th>Pemesan</th><th>Jemput</th><th>Status</th><th>Naik</th><th></th></tr>' +
+            (t.manifest.length ? t.manifest.map(function (m) {
+              var wa = 'Halo ' + m.pemesan + ', ini operator ' + O.nama + '. Mengingatkan keberangkatan ' + t.asal + ' - ' + t.tujuan + ' jam ' + t.berangkat + ' (' + m.id + '), jemput di ' + m.titik + '. Mohon siap 15 menit sebelumnya.';
+              return m.penumpang.map(function (p, i) {
+                return '<tr><td class="kr">' + esc(p.kursi) + '</td><td>' + esc(p.nama) + '</td>' + (i === 0 ? '<td rowspan="' + m.penumpang.length + '"><b>' + esc(m.pemesan) + '</b><br><span class="mono muted" style="font-size:12px">' + esc(m.id) + '</span><br><a target="_blank" href="https://wa.me/' + esc(m.hp) + '?text=' + encodeURIComponent(wa) + '">' + esc(m.hp) + '</a>' + (m.catatan ? '<br><span class="muted" style="font-size:12px">' + esc(m.catatan) + '</span>' : '') + '</td><td rowspan="' + m.penumpang.length + '">' + esc(m.titik) + '</td>' +
+                  '<td rowspan="' + m.penumpang.length + '"><span class="tag ' + (m.status === 'Lunas' ? 'g' : m.status === 'Menunggu' ? 'o' : 'r') + '">' + esc(m.status) + '</span><br><span class="muted" style="font-size:12px">' + rupiah(m.total) + ' &middot; ' + esc(m.metode) + '</span></td>' : '') +
+                  '<td><input type="checkbox" class="chk" data-id="' + esc(m.id) + '" data-k="' + esc(p.kursi) + '"' + (m.naik.indexOf(p.kursi) >= 0 ? ' checked' : '') + (m.status === 'Lunas' ? '' : ' disabled') + '></td>' +
+                  (i === 0 ? '<td rowspan="' + m.penumpang.length + '"><div class="bk">' + (m.status !== 'Lunas' ? '<button class="btn sm" data-a="lunas" data-id="' + esc(m.id) + '">Lunas</button>' : '') + '<button class="btn line sm" data-a="batal" data-id="' + esc(m.id) + '">Batal</button></div></td>' : '') + '</tr>';
+              }).join('');
+            }).join('') : '<tr><td colspan="7" class="muted">Belum ada penumpang.</td></tr>') + '</table></div></div></details>';
+        }).join('') : '<div class="box muted">Tidak ada keberangkatan di tanggal ini.</div>';
+        $$('.trip[open]').forEach(denah);
+      }).catch(gagal);
+    }
+    function denah(t) {
+      var el = $('.dn', t); if (!el || el.innerHTML) return;
+      rpc('getDenah', O.tanggal, el.dataset.j).then(function (d) { el.innerHTML = denahHtml(d.layout, el.dataset.terisi.split(','), [], false); }).catch(function () {});
+    }
+    $('#trips').addEventListener('toggle', function (e) { if (e.target.open) denah(e.target); }, true);
+    $('#trips').addEventListener('change', function (e) {
+      var c = e.target.closest('.chk'); if (!c) return;
+      rpc('naik', TOKEN, c.dataset.id, c.dataset.k, c.checked).then(function () { toast('Kursi ' + c.dataset.k + (c.checked ? ' sudah naik.' : ' dibatalkan check-in.')); }).catch(function (e) { c.checked = !c.checked; gagal(e); });
+    });
+    $('#trips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'batal' && !confirm('Batalkan booking ' + b.dataset.id + '? Kursi akan dilepas.')) return;
+      b.disabled = true;
+      rpc('setBooking', TOKEN, b.dataset.id, b.dataset.a).then(function (r) { toast(r.id + ': ' + r.status); muat(); }).catch(gagal);
+    });
+    $('#tgl').onchange = function () { BUKA = {}; muat($('#tgl').value); };
+    $('#hariIni').onclick = function () { BUKA = {}; muat(O.hariIni); };
+    $('#besok').onclick = function () { BUKA = {}; muat(tambah(O.hariIni, 1)); };
+    $('#btnCsv').onclick = function () { rpc('eksporManifest', TOKEN, O.tanggal).then(function (c) { unduh(c, 'manifest-' + O.tanggal + '.csv'); }).catch(gagal); };
+
+    function laporan() {
+      rpc('getLaporan', TOKEN).then(function (L) {
+        var mx = Math.max.apply(null, L.perHari.map(function (d) { return d.penumpang; }).concat([1])), mj = Math.max.apply(null, L.jam.map(function (j) { return j.penumpang; }).concat([1]));
+        $('#lap').innerHTML = '<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><b>' + L.angka.penumpang.toLocaleString('id-ID') + '</b><small>penumpang lunas</small></div><div><b>' + rupiah(L.angka.omzet) + '</b><small>omzet</small></div><div><b>' + L.angka.booking + '</b><small>booking</small></div></div>' +
+          '<div class="lap"><div class="box"><h3>Penumpang per hari</h3><div class="bars">' + L.perHari.map(function (d) { return '<div style="height:' + Math.max(2, d.penumpang / mx * 100) + '%" data-t="' + esc(tglPendek(d.tanggal)) + ': ' + d.penumpang + ' org, ' + rupiah(d.omzet) + '"></div>'; }).join('') + '</div></div>' +
+          '<div class="box"><h3>Per rute</h3>' + L.rute.map(function (r) { return '<div class="rk"><span>' + esc(r.rute) + ' <span class="muted">' + r.penumpang + ' org</span></span><b>' + rupiah(r.omzet) + '</b></div>'; }).join('') + '</div>' +
+          '<div class="box" style="grid-column:1/-1"><h3>Jam keberangkatan terfavorit</h3>' + L.jam.map(function (j) { return '<div class="rk"><span class="mono">' + j.jam + '</span><span style="flex:1;margin:0 14px"><span class="occ" style="display:block;height:10px;border-radius:6px;background:var(--sky);overflow:hidden"><i style="display:block;height:100%;background:var(--orange);width:' + (j.penumpang / mj * 100) + '%"></i></span></span><b>' + j.penumpang + '</b></div>'; }).join('') + '</div></div>';
+      }).catch(gagal);
+    }
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+      if (b.dataset.t === 'lap') laporan();
+    });
+    if (TOKEN) muat();
+  </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    nav.top { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    nav.top .wrap { display: flex; align-items: center; gap: 24px; height: 68px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+    .logo i { width: 38px; height: 38px; border-radius: 10px; background: var(--orange); color: var(--navy3); display: flex; align-items: center; justify-content: center; }
+    nav.top .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; font-weight: 600; }
+    nav.top .links a { text-decoration: none; opacity: .8; } nav.top .links a:hover { opacity: 1; color: var(--orange); }
+
+    .hero { background: var(--navy); color: #fff; padding: 56px 0 120px; position: relative; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 50px; align-items: center; position: relative; z-index: 1; }
+    .hero .kick { display: inline-flex; gap: 8px; align-items: center; font-family: "DM Mono"; font-size: 13px; color: var(--orange); border: 1px solid rgba(252, 163, 17, .5); border-radius: 30px; padding: 5px 14px; }
+    .hero h1 { font-size: clamp(44px, 6.4vw, 84px); margin: 20px 0 18px; }
+    .hero h1 em { font-style: normal; color: var(--orange); }
+    .hero p { font-size: 18px; color: #c4cbe0; max-width: 520px; margin: 0; }
+    .hero .stat { display: flex; gap: 34px; margin-top: 30px; flex-wrap: wrap; }
+    .hero .stat b { display: block; font-size: 32px; font-weight: 800; }
+    .hero .stat span { color: #9aa5c4; font-size: 13px; }
+    .orbit { position: absolute; border: 1.5px dashed rgba(255, 255, 255, .12); border-radius: 50%; }
+    .o1 { width: 760px; height: 760px; right: -240px; top: -260px; } .o2 { width: 520px; height: 520px; right: -120px; top: -140px; }
+    .stack { position: relative; height: 380px; }
+    .stack .ticket { position: absolute; width: min(470px, 100%); --notch: var(--navy); }
+    .stack .t1 { top: 0; right: 0; transform: rotate(4deg); background: #24365e; color: #fff; }
+    .stack .t1 .stub { border-color: rgba(255, 255, 255, .2); }
+    .stack .t2 { top: 120px; right: 40px; transform: rotate(-3deg); color: var(--ink); }
+    .stack .route .c b { font-size: 40px; }
+    .stack .t1 .route .ln { border-color: rgba(255, 255, 255, .25); } .stack .t1 .route .ln i { background: #24365e; } .stack .t1 small { color: #9aa5c4 !important; }
+    .pass-lbl { font-family: "DM Mono"; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+    .barcode { display: flex; gap: 2px; height: 46px; align-items: stretch; }
+    .barcode i { display: block; background: var(--ink); }
+    .van { position: absolute; left: -10px; bottom: -36px; opacity: .9; }
+
+    /* Kotak pencarian */
+    .search { margin-top: -80px; position: relative; z-index: 5; }
+    .search .ticket { box-shadow: 0 18px 40px -18px rgba(14, 24, 45, .35); grid-template-columns: 1fr 230px; }
+    .search form { display: grid; grid-template-columns: 1fr auto 1fr 1fr 150px; gap: 14px; align-items: end; }
+    .search .swap { width: 46px; height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; color: var(--navy); }
+    .stepper { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; height: 50px; background: var(--card); }
+    .stepper button { border: 0; background: transparent; width: 42px; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--navy); }
+    .stepper b { flex: 1; text-align: center; font-family: "DM Mono"; font-size: 18px; }
+    .search .stub .btn { width: 100%; min-height: 56px; font-size: 16px; }
+    .search .stub small { text-align: center; color: var(--muted); font-size: 12px; }
+    .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; }
+    .quick button { border: 1px solid var(--line); background: var(--paper); border-radius: 30px; padding: 4px 12px; font-weight: 600; }
+    .quick button:hover { border-color: var(--navy); }
+
+    /* Hasil */
+    #hasil { scroll-margin-top: 80px; }
+    .hhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin: 36px 0 16px; }
+    .hhead h2 { font-size: 30px; }
+    .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .day { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 14px; text-align: center; font-size: 13px; font-weight: 600; }
+    .day b { display: block; font-size: 17px; }
+    .day.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .trips { display: grid; gap: 16px; }
+    .trip { box-shadow: 0 1px 0 var(--line); }
+    .trip .main { display: grid; grid-template-columns: 1fr 200px; gap: 20px; align-items: center; }
+    .trip .info { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; }
+    .trip .info span { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+    .trip .info .ico { width: 16px; height: 16px; }
+    .trip .price { font-size: 26px; font-weight: 800; }
+    .trip .price small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+    .trip.off { opacity: .55; }
+    .kosong { background: var(--card); border-radius: 18px; padding: 30px; text-align: center; color: var(--muted); }
+
+    section { padding: 80px 0 10px; }
+    .shead { max-width: 640px; margin-bottom: 34px; }
+    .shead .k { font-family: "DM Mono"; color: var(--orange2); font-size: 13px; text-transform: uppercase; letter-spacing: .14em; }
+    .shead h2 { font-size: clamp(34px, 4.6vw, 52px); margin-top: 8px; }
+    .shead p { color: var(--muted); font-size: 17px; margin: 12px 0 0; }
+    .rutes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .rc { background: var(--card); border-radius: 18px; padding: 20px; cursor: pointer; border: 1.5px solid transparent; position: relative; }
+    .rc:hover { border-color: var(--navy); }
+    .rc .route .c b { font-size: 26px; }
+    .rc .route .ln i { background: var(--card); }
+    .rc .bt { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; padding-top: 14px; border-top: 2px dashed var(--line); }
+    .rc .bt b { font-size: 20px; }
+    .rc .bt small { display: block; color: var(--muted); font-size: 12px; }
+    .why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .why div { background: var(--card); border-radius: 18px; padding: 22px; }
+    .why .ic { width: 50px; height: 50px; border-radius: 14px; background: var(--sky); color: var(--navy); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .why h3 { font-size: 18px; margin-bottom: 6px; letter-spacing: -.01em; }
+    .why p { color: var(--muted); margin: 0; font-size: 14px; }
+    .fleet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .fl { background: var(--navy); color: #fff; border-radius: 22px; padding: 24px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+    .fl h3 { font-size: 22px; }
+    .fl p { color: #b9c2dc; margin: 8px 0 0; font-size: 14px; }
+    .fl .n { font-family: "DM Mono"; font-size: 40px; color: var(--orange); line-height: 1; }
+    .fl .n small { display: block; font-size: 11px; color: #9aa5c4; text-transform: uppercase; letter-spacing: .1em; }
+    .fl .bus { transform: scale(.55); transform-origin: top left; margin-bottom: -46%; grid-column: 1 / -1; pointer-events: none; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: var(--card); border-radius: 22px; overflow: hidden; }
+    .steps div { padding: 26px; border-right: 2px dashed var(--line); }
+    .steps div:last-child { border-right: 0; }
+    .steps .n { font-family: "DM Mono"; color: var(--orange2); font-size: 14px; }
+    .steps h3 { font-size: 22px; margin: 8px 0; }
+    .steps p { color: var(--muted); margin: 0; }
+    .testi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .testi div { background: var(--card); border-radius: 18px; padding: 22px; border-top: 5px solid var(--orange); }
+    .testi p { margin: 0 0 14px; font-size: 16px; }
+    .testi b { display: block; } .testi small { color: var(--muted); }
+    .faq { max-width: 820px; }
+    .faq details { background: var(--card); border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; }
+    .faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; color: var(--orange2); font-family: "DM Mono"; font-size: 20px; line-height: 1; }
+    .faq details[open] summary::after { content: '-'; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .cekbox { background: var(--navy); color: #fff; border-radius: 26px; padding: 34px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; align-items: center; margin: 80px 0 60px; }
+    .cekbox h2 { font-size: 40px; }
+    .cekbox form { display: grid; grid-template-columns: 1fr 140px auto; gap: 12px; align-items: end; }
+    .cekbox .field > span { color: #9aa5c4; }
+    footer { background: var(--navy3); color: #9aa5c4; padding: 30px 0 40px; font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    footer b { color: #fff; }
+
+    /* E-tiket */
+    .eticket { --notch: var(--paper); }
+    .eticket .head { display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: #fff; margin: -22px -24px 18px; padding: 14px 24px; border-radius: 18px 0 0 0; }
+    .eticket .pax { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--line); font-size: 14px; }
+    .eticket .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .eticket .grid b { display: block; font-size: 16px; }
+    .hp { position: absolute; left: -9999px; }
+    .met { display: flex; gap: 8px; flex-wrap: wrap; }
+    .met label { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600; background: var(--card); }
+    .met input { display: none; }
+    .met label:has(input:checked) { border-color: var(--navy); background: var(--navy); color: #fff; }
+    .pickbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); border-radius: 14px; padding: 12px 16px; position: sticky; bottom: -20px; }
+    .seatwrap { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; }
+    @media print { body * { visibility: hidden; } .print-area, .print-area * { visibility: visible; } .print-area { position: absolute; left: 0; top: 0; width: 100%; } }
+
+    @media (max-width: 1050px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .stack { display: none; }
+      .search form { grid-template-columns: 1fr auto 1fr; }
+      .search form .field:nth-child(4) { grid-column: 1 / 3; }
+      .search .ticket { grid-template-columns: 1fr; }
+      .search .stub { border-left: 0; border-top: 2px dashed var(--line); }
+      .rutes, .why { grid-template-columns: 1fr 1fr; }
+      .fleet, .testi, .steps { grid-template-columns: 1fr; }
+      .steps div { border-right: 0; border-bottom: 2px dashed var(--line); }
+      .cekbox { grid-template-columns: 1fr; }
+      nav.top .links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 36px 0 100px; }
+      .search form { grid-template-columns: 1fr auto; }
+      .search form .field:nth-child(3) { grid-column: 1 / 3; }
+      .search form .field:nth-child(4), .search form .field:nth-child(5) { grid-column: auto; }
+      .search .ticket .main { padding: 18px; }
+      .rutes, .why { grid-template-columns: 1fr; }
+      .trip .main { grid-template-columns: 1fr; }
+      .cekbox { padding: 22px; } .cekbox form { grid-template-columns: 1fr 1fr; } .cekbox form .btn { grid-column: 1 / -1; }
+      .eticket .grid { grid-template-columns: 1fr 1fr; }
+      .fl .bus { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top"><div class="wrap">
+    <div class="logo"><i id="icLogo"></i><span id="nama">Travel</span></div>
+    <div class="links"><a href="#rute">Rute</a><a href="#armada">Armada</a><a href="#cara">Cara pesan</a><a href="#faq">FAQ</a><a href="#cek">Cek tiket</a></div>
+    <a class="btn sm" href="#cari" style="margin-left:auto">Pesan tiket</a>
+  </div></nav>
+
+  <header class="hero">
+    <span class="orbit o1"></span><span class="orbit o2"></span>
+    <div class="wrap">
+      <div>
+        <span class="kick" id="kick"></span>
+        <h1>Pilih kursimu.<br>Kami antar sampai <em>tujuan</em>.</h1>
+        <p id="tagline"></p>
+        <div class="stat" id="stat"></div>
+      </div>
+      <div class="stack" id="stack"></div>
+    </div>
+  </header>
+
+  <div class="wrap search" id="cari">
+    <div class="ticket">
+      <div class="main">
+        <form id="fCari">
+          <label class="field"><span>Dari</span><select class="input" name="asal" required></select></label>
+          <button type="button" class="swap" id="swap" aria-label="Tukar"></button>
+          <label class="field"><span>Ke</span><select class="input" name="tujuan" required></select></label>
+          <label class="field"><span>Tanggal berangkat</span><input class="input" type="date" name="tanggal" required></label>
+          <div class="field"><span>Penumpang</span><div class="stepper"><button type="button" id="pMin" aria-label="Kurangi"></button><b id="pax">1</b><button type="button" id="pPlus" aria-label="Tambah"></button></div></div>
+        </form>
+        <div class="quick" id="quick"></div>
+      </div>
+      <div class="stub"><button class="btn" id="btnCari" form="fCari"></button><small id="tutupInfo"></small></div>
+    </div>
+    <div id="hasil"></div>
+  </div>
+
+  <section id="rute"><div class="wrap">
+    <div class="shead"><div class="k">// rute populer</div><h2>Ke mana hari ini?</h2><p>Berangkat setiap hari dari pool dan titik jemput strategis. Klik rute untuk langsung melihat jadwal.</p></div>
+    <div class="rutes" id="rutes"></div>
+  </div></section>
+
+  <section><div class="wrap"><div class="why" id="why"></div></div></section>
+
+  <section id="armada"><div class="wrap">
+    <div class="shead"><div class="k">// armada</div><h2>Kursi yang kamu pilih, kursi yang kamu duduki.</h2><p>Denah kursi di aplikasi sama persis dengan susunan di mobil.</p></div>
+    <div class="fleet" id="fleet"></div>
+  </div></section>
+
+  <section id="cara"><div class="wrap">
+    <div class="shead"><div class="k">// cara pesan</div><h2>Tiga menit, tiket di tangan.</h2></div>
+    <div class="steps">
+      <div><span class="n">01</span><h3>Cari jadwal</h3><p>Pilih kota asal, tujuan, tanggal, dan jumlah penumpang.</p></div>
+      <div><span class="n">02</span><h3>Pilih kursi</h3><p>Lihat denah armada, pilih kursi favoritmu, isi nama penumpang dan titik jemput.</p></div>
+      <div><span class="n">03</span><h3>Bayar &amp; berangkat</h3><p>Transfer, QRIS, atau bayar di loket. E-tiket langsung terbit, tunjukkan ke sopir saat naik.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="shead"><div class="k">// kata penumpang</div><h2>Langganan sejak pertama coba.</h2></div>
+    <div class="testi">
+      <div><p>"Bisa pilih kursi depan dekat jendela itu penting buat saya yang gampang mabuk. Sopirnya juga tepat waktu."</p><b>Rina A.</b><small>Yogyakarta - Semarang</small></div>
+      <div><p>"Pesan buat orang tua dari HP, tiketnya tinggal saya teruskan ke WhatsApp mereka. Praktis."</p><b>Dimas P.</b><small>Solo - Yogyakarta</small></div>
+      <div><p>"Malam berangkat, pagi sampai Jakarta. Kursinya lega, ada WiFi, bisa tidur nyenyak."</p><b>Hendra K.</b><small>Yogyakarta - Jakarta</small></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap"><div class="shead"><div class="k">// faq</div><h2>Pertanyaan umum</h2></div><div class="faq" id="faqList"></div></div></section>
+
+  <div class="wrap" id="cek">
+    <div class="cekbox">
+      <div><h2>Cek tiket</h2><p style="color:#b9c2dc;margin:10px 0 0">Masukkan kode booking dan 4 digit terakhir nomor WhatsApp pemesan.</p></div>
+      <form id="fCek"><label class="field"><span>Kode booking</span><input class="input" name="id" required placeholder="TRXXXXXX" style="text-transform:uppercase"></label><label class="field"><span>4 digit HP</span><input class="input" name="empat" maxlength="4" inputmode="numeric" required></label><button class="btn">Cek</button></form>
+    </div>
+  </div>
+  <footer><div class="wrap"><span><b id="fNama"></b> &middot; <span id="fRute"></span></span><span id="fWa"></span></div></footer>
+
+  <dialog id="dPesan">
+    <div class="dhead"><h3 id="dpJudul">Pilih kursi</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup"></button></div>
+    <div class="dbody" id="dpBody"></div>
+  </dialog>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var L = null, PAX = 1, CARI = null, D = null, PILIH = [];
+    $('#icLogo').innerHTML = IK.bus; $('#swap').innerHTML = IK.swap; $('#pMin').innerHTML = IK.minus; $('#pPlus').innerHTML = IK.plus;
+    $('#btnCari').innerHTML = IK.search + 'Cari jadwal';
+    $$('dialog .dhead button').forEach(function (b) { b.innerHTML = IK.x; });
+    function barcode(n) { var h = '<div class="barcode">', s = 7; for (var i = 0; i < (n || 44); i++) { s = (s * 9301 + 49297) % 233280; h += '<i style="width:' + (1 + s % 3) + 'px"></i>'; } return h + '</div>'; }
+
+    rpc('getLanding').then(function (d) {
+      L = d; document.title = d.nama + ' · Travel antar kota';
+      $('#nama').textContent = d.nama; $('#fNama').textContent = d.nama; $('#tagline').textContent = d.tagline + ' ' + d.rute.length + ' rute, ' + d.angka.keberangkatan + ' keberangkatan setiap hari.';
+      $('#kick').innerHTML = IK.ticket.replace('class="ico"', 'class="ico" style="width:16px;height:16px"') + ' e-tiket &middot; pilih kursi &middot; tanpa antre';
+      $('#stat').innerHTML = '<div><b>' + d.angka.penumpangBulan.toLocaleString('id-ID') + '</b><span>penumpang bulan ini</span></div><div><b>' + d.kota.length + '</b><span>kota terhubung</span></div><div><b>' + d.angka.keberangkatan + '</b><span>keberangkatan / hari</span></div>';
+      var r1 = d.rute[0], r2 = d.rute.filter(function (r) { return r.durasi >= 400; })[0] || d.rute[1];
+      $('#stack').innerHTML = [r2, r1].map(function (r, i) {
+        var t = r.jadwal[r.jadwal.length - 1 - i] || r.jadwal[0], m = +t.slice(0, 2) * 60 + +t.slice(3) + r.durasi, tb = ('0' + Math.floor(m / 60) % 24).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+        return '<div class="ticket t' + (i + 1) + '"><div class="main"><div class="pass-lbl" style="margin-bottom:12px">Boarding pass &middot; ' + esc(d.nama) + '</div><div class="route"><div class="c"><b>' + kodeKota(r.asal) + '</b><small>' + esc(r.asal) + ' ' + t + '</small></div><div class="ln"><i>' + IK.bus + '</i><small>' + durasi(r.durasi) + '</small></div><div class="c r"><b>' + kodeKota(r.tujuan) + '</b><small>' + esc(r.tujuan) + ' ' + tb + '</small></div></div></div>' +
+          '<div class="stub"><span class="pass-lbl">Kursi</span><b class="code" style="font-size:30px">' + (i ? '01' : '05') + '</b>' + (i ? barcode(30) : '<span class="pass-lbl">Gate</span><b class="code">POOL</b>') + '</div></div>';
+      }).join('') + '<svg class="van" viewBox="0 0 260 110" width="260" height="110" fill="none" stroke="#fca311" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 82V36c0-8 6-14 14-14h150c10 0 18 4 24 12l34 36c4 4 8 8 8 14v-2 10H222M60 92h104"/><circle cx="42" cy="92" r="14"/><circle cx="192" cy="92" r="14"/><path d="M28 36h52v26H28zM92 36h52v26H92zM156 36h30l22 26h-52z"/></svg>';
+      var opsi = d.kota.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join(''), f = $('#fCari');
+      f.asal.innerHTML = opsi; f.tujuan.innerHTML = opsi; f.asal.value = r1.asal; f.tujuan.value = r1.tujuan;
+      f.tanggal.min = d.hariIni; f.tanggal.max = tambah(d.hariIni, d.maksHari); f.tanggal.value = d.hariIni;
+      $('#tutupInfo').textContent = 'Pemesanan tutup ' + d.tutupMenit + ' menit sebelum berangkat';
+      $('#quick').innerHTML = '<span class="muted">Cepat:</span>' + d.rute.slice(0, 6).map(function (r) { return '<button type="button" data-a="' + esc(r.asal) + '" data-t="' + esc(r.tujuan) + '">' + kodeKota(r.asal) + ' &rarr; ' + kodeKota(r.tujuan) + '</button>'; }).join('');
+      $('#rutes').innerHTML = d.rute.map(function (r) {
+        return '<div class="rc" data-a="' + esc(r.asal) + '" data-t="' + esc(r.tujuan) + '"><div class="route"><div class="c"><b>' + kodeKota(r.asal) + '</b><small>' + esc(r.asal) + '</small></div><div class="ln"><i>' + IK.arrow + '</i><small>' + durasi(r.durasi) + '</small></div><div class="c r"><b>' + kodeKota(r.tujuan) + '</b><small>' + esc(r.tujuan) + '</small></div></div>' +
+          '<div class="bt"><span><small>mulai</small><b>' + rupiah(r.harga) + '</b></span><span class="tag">' + r.jadwal.length + 'x / hari</span></div></div>';
+      }).join('');
+      $('#why').innerHTML = [[IK.seat, 'Pilih kursi sendiri', 'Denah kursi real-time, kursi yang sudah dipesan langsung terkunci.'], [IK.pin, 'Jemput di titik terdekat', 'Pool dan titik jemput di stasiun, bandara, dan pusat kota.'], [IK.clock, 'Berangkat tepat waktu', 'Manifest digital, sopir tahu siapa yang sudah naik dan siapa yang ditunggu.'], [IK.shield, 'Aman & berasuransi', 'Armada terawat, sopir berpengalaman, setiap penumpang terlindungi asuransi.']]
+        .map(function (w) { return '<div><span class="ic">' + w[0] + '</span><h3>' + w[1] + '</h3><p>' + w[2] + '</p></div>'; }).join('');
+      $('#fleet').innerHTML = d.armada.map(function (a) { return '<div class="fl"><div><h3>' + esc(a.nama) + '</h3><p>' + esc(a.fasilitas) + '</p></div><div class="n">' + a.kursi + '<small>kursi</small></div></div>'; }).join('');
+      $('#faqList').innerHTML = [['Kapan pemesanan ditutup?', 'Pemesanan online ditutup ' + d.tutupMenit + ' menit sebelum jam berangkat. Setelah itu silakan hubungi operator lewat WhatsApp.'], ['Berapa lama kursi ditahan?', 'Kursi yang kamu pilih ditahan sementara sampai batas waktu pembayaran. Jika belum dibayar, kursi otomatis dilepas untuk penumpang lain.'],
+        ['Bagaimana cara bayar?', 'Transfer bank, QRIS, atau bayar di loket pool sebelum berangkat. Status tiket berubah menjadi Lunas setelah dikonfirmasi operator.'], ['Boleh bawa barang berapa banyak?', 'Bagasi gratis sesuai armada (15-20 kg per penumpang). Barang besar seperti sepeda mohon konfirmasi terlebih dahulu.'], ['Bagaimana jika ingin batal?', 'Hubungi operator paling lambat 6 jam sebelum berangkat untuk pembatalan atau pindah jadwal.']]
+        .map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('');
+      $('#fRute').textContent = d.kota.join(' · '); $('#fWa').innerHTML = 'Operator: <a target="_blank" href="https://wa.me/' + esc(d.wa) + '" style="color:var(--orange)">WhatsApp</a>';
+    }).catch(function (e) { toast(e.message, true); });
+
+    $('#swap').onclick = function () { var f = $('#fCari'), a = f.asal.value; f.asal.value = f.tujuan.value; f.tujuan.value = a; };
+    $('#pMin').onclick = function () { PAX = Math.max(1, PAX - 1); $('#pax').textContent = PAX; };
+    $('#pPlus').onclick = function () { PAX = Math.min(L ? L.maksKursi : 6, PAX + 1); $('#pax').textContent = PAX; };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a][data-t]'); if (!b) return;
+      var f = $('#fCari'); f.asal.value = b.dataset.a; f.tujuan.value = b.dataset.t; cari();
+    });
+    $('#fCari').addEventListener('submit', function (e) { e.preventDefault(); cari(); });
+
+    function cari(tgl) {
+      var f = $('#fCari'); if (tgl) f.tanggal.value = tgl;
+      if (f.asal.value === f.tujuan.value) return toast('Kota asal dan tujuan tidak boleh sama.', true);
+      CARI = { asal: f.asal.value, tujuan: f.tujuan.value, tanggal: f.tanggal.value };
+      $('#hasil').innerHTML = '<div class="hhead"><h2>Mencari jadwal...</h2></div>';
+      rpc('cariJadwal', CARI.asal, CARI.tujuan, CARI.tanggal).then(function (rows) {
+        var hari = ''; for (var i = -1; i <= 5; i++) { var t = tambah(CARI.tanggal, i); if (t < L.hariIni || t > tambah(L.hariIni, L.maksHari)) continue; hari += '<button class="day' + (t === CARI.tanggal ? ' on' : '') + '" data-tgl="' + t + '">' + esc(tglPendek(t).split(',')[0]) + '<b>' + tglObj(t).getDate() + ' ' + BULAN[tglObj(t).getMonth()] + '</b></button>'; }
+        $('#hasil').innerHTML = '<div class="hhead"><div><div class="muted mono" style="font-size:13px">' + kodeKota(CARI.asal) + ' &rarr; ' + kodeKota(CARI.tujuan) + ' &middot; ' + PAX + ' penumpang</div><h2>' + esc(CARI.asal) + ' ke ' + esc(CARI.tujuan) + '</h2></div><span class="muted">' + esc(tglHari(CARI.tanggal)) + '</span></div><div class="days" id="days">' + hari + '</div>' +
+          (rows.length ? '<div class="trips">' + rows.map(function (r) {
+            var bisa = r.buka && r.sisa >= PAX;
+            return '<div class="ticket trip' + (bisa ? '' : ' off') + '"><div class="main"><div><div class="route"><div class="c"><b class="mono">' + r.berangkat + '</b><small>' + esc(r.asal) + '</small></div><div class="ln"><i>' + IK.bus + '</i><small>' + durasi(r.durasi) + '</small></div><div class="c r"><b class="mono">' + r.tiba + '</b><small>' + esc(r.tujuan) + (r.tibaBesok ? ' (+1)' : '') + '</small></div></div>' +
+              '<div class="info"><span>' + IK.bus + esc(r.armada) + '</span><span>' + IK.wifi + esc(r.fasilitas.split(',')[0]) + '</span><span class="tag ' + (r.sisa <= 3 ? 'r' : r.sisa <= 6 ? 'o' : 'g') + '">' + (r.sisa ? 'sisa ' + r.sisa + ' kursi' : 'penuh') + '</span></div></div>' +
+              '<div style="text-align:right"><div class="price">' + rupiah(r.harga) + '<small>per kursi</small></div></div></div>' +
+              '<div class="stub">' + (bisa ? '<button class="btn" data-pilih="' + esc(r.jadwal) + '">' + IK.seat + 'Pilih kursi</button>' : '<button class="btn" disabled>' + (r.buka ? 'Kursi tidak cukup' : 'Pemesanan ditutup') + '</button>') + '<small class="muted mono" style="text-align:center">' + esc(r.jadwal) + '</small></div></div>';
+          }).join('') + '</div>' : '<div class="kosong">Belum ada jadwal untuk rute dan tanggal ini. Coba tanggal lain atau hubungi operator.</div>');
+        $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }).catch(function (e) { $('#hasil').innerHTML = ''; toast(e.message, true); });
+    }
+    $('#hasil').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-tgl]'); if (d) return cari(d.dataset.tgl);
+      var p = e.target.closest('[data-pilih]'); if (p) bukaKursi(p.dataset.pilih);
+    });
+
+    function bukaKursi(jadwal) {
+      rpc('getDenah', CARI.tanggal, jadwal).then(function (d) {
+        D = d; PILIH = [];
+        $('#dpJudul').textContent = kodeKota(d.asal) + ' ' + d.berangkat + ' → ' + kodeKota(d.tujuan) + ' · ' + tglPendek(d.tanggal);
+        gambarKursi(); $('#dPesan').showModal();
+      }).catch(function (e) { toast(e.message, true); });
+    }
+    function gambarKursi() {
+      $('#dpBody').innerHTML = '<div class="seatwrap"><div id="denah">' + denahHtml(D.layout, D.terisi, PILIH, true) + '</div><div style="flex:1;min-width:220px;display:grid;gap:12px"><h3 style="font-size:22px">' + esc(D.armada) + '</h3><div class="muted">' + esc(D.fasilitas) + '</div>' +
+        '<div class="legend"><span><i></i>Tersedia</span><span><i style="background:var(--orange);border-color:var(--orange2)"></i>Pilihanmu</span><span><i style="background:#c9d2e3;border-color:#c9d2e3"></i>Terisi</span></div>' +
+        '<div class="muted" style="font-size:13px">Depan mobil di bagian atas. Pilih ' + PAX + ' kursi.</div></div></div>' +
+        '<div class="pickbar"><span><b class="mono" style="font-size:18px">' + (PILIH.length ? PILIH.join(', ') : '-') + '</b><br><span class="muted">' + PILIH.length + '/' + PAX + ' kursi &middot; ' + rupiah(D.harga * PILIH.length) + '</span></span><button class="btn navy" id="lanjut"' + (PILIH.length === PAX ? '' : ' disabled') + '>Lanjut isi data' + IK.arrow + '</button></div>';
+      $('#denah').onclick = function (e) {
+        var s = e.target.closest('.seat[data-k]'); if (!s || s.disabled) return; var k = s.dataset.k, i = PILIH.indexOf(k);
+        if (i >= 0) PILIH.splice(i, 1); else { if (PILIH.length >= PAX) PILIH.shift(); PILIH.push(k); }
+        gambarKursi();
+      };
+      $('#lanjut').onclick = formData;
+    }
+    function formData() {
+      var mem = {}; try { mem = JSON.parse(localStorage.getItem('pemesan_travel') || '{}') || {}; } catch (e) {}
+      $('#dpBody').innerHTML = '<form id="fPesan" style="display:grid;gap:14px"><label class="hp">Situs <input name="situs" tabindex="-1"></label>' +
+        PILIH.map(function (k, i) { return '<label class="field"><span>Penumpang kursi ' + esc(k) + '</span><input class="input" name="p' + i + '" required maxlength="60" placeholder="Nama sesuai identitas"' + (i === 0 && mem.nama ? ' value="' + esc(mem.nama) + '"' : '') + '></label>'; }).join('') +
+        '<div class="grid2"><label class="field"><span>Nama pemesan</span><input class="input" name="nama" required maxlength="60" value="' + esc(mem.nama || '') + '"></label><label class="field"><span>WhatsApp pemesan</span><input class="input" name="hp" required inputmode="tel" placeholder="08xx" value="' + esc(mem.hp || '') + '"></label></div>' +
+        (D.titik.length ? '<label class="field"><span>Titik jemput di ' + esc(D.asal) + '</span><select class="input" name="titik" required>' + D.titik.map(function (t) { return '<option value="' + esc(t.nama) + '">' + esc(t.nama) + ' &middot; ' + esc(t.alamat) + '</option>'; }).join('') + '</select></label>' : '') +
+        '<label class="field"><span>Catatan (opsional)</span><input class="input" name="catatan" maxlength="160" placeholder="Bawa koper besar, penumpang lansia, dll."></label>' +
+        '<div class="field"><span>Pembayaran</span><div class="met">' + ['Transfer', 'QRIS', 'Bayar di loket'].map(function (m, i) { return '<label><input type="radio" name="metode" value="' + m + '"' + (i === 0 ? ' checked' : '') + '>' + m + '</label>'; }).join('') + '</div></div>' +
+        '<div class="pickbar"><span><b>' + rupiah(D.harga * PILIH.length) + '</b><br><span class="muted">' + PILIH.length + ' kursi: ' + esc(PILIH.join(', ')) + '</span></span><span style="display:flex;gap:8px"><button type="button" class="btn line sm" id="kembali">Ubah kursi</button><button class="btn" id="btnPesan">Pesan sekarang</button></span></div></form>';
+      $('#kembali').onclick = gambarKursi;
+      $('#fPesan').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target, b = $('#btnPesan');
+        var d = { situs: f.situs.value, tanggal: D.tanggal, jadwal: D.jadwal, kursi: PILIH, penumpang: PILIH.map(function (k, i) { return { nama: f['p' + i].value }; }), nama: f.nama.value, hp: f.hp.value, titik: f.titik ? f.titik.value : '', catatan: f.catatan.value, metode: f.metode.value };
+        try { localStorage.setItem('pemesan_travel', JSON.stringify({ nama: d.nama, hp: d.hp })); } catch (x) {}
+        b.disabled = true; b.textContent = 'Memproses...';
+        rpc('pesan', d).then(function (r) {
+          $('#dpJudul').textContent = 'E-tiket terbit';
+          var pesan = 'Halo ' + L.nama + ', saya ' + d.nama + ' memesan tiket ' + r.id + ' (' + r.tiket.asal + ' - ' + r.tiket.tujuan + ', ' + r.tiket.tanggal + ' ' + r.tiket.berangkat + ', kursi ' + PILIH.join(', ') + ') total ' + rupiah(r.tiket.total) + ' via ' + r.tiket.metode + '.';
+          $('#dpBody').innerHTML = eTiket(r.tiket) + '<div class="ticket" style="--notch:var(--paper)"><div class="main" style="grid-column:1/-1"><b>Selesaikan pembayaran dalam ' + r.batasMenit + ' menit</b> agar kursi tidak dilepas.' + (r.rekening ? '<div class="mono" style="font-size:16px;margin-top:8px">' + esc(r.rekening) + '</div>' : r.tiket.metode === 'QRIS' ? ' Operator akan mengirim QRIS lewat WhatsApp.' : ' Bayar di loket pool sebelum berangkat.') + '</div></div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" target="_blank" href="https://wa.me/' + esc(r.wa) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'Konfirmasi via WhatsApp</a><button class="btn line" onclick="window.print()">' + IK.printer + 'Cetak / simpan PDF</button></div>';
+          $('#fCek').id.value = r.id; $('#fCek').empat.value = d.hp.replace(/\D/g, '').slice(-4);
+          cari();
+        }).catch(function (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Pesan sekarang'; if (/dipesan orang lain/.test(e.message)) rpc('getDenah', D.tanggal, D.jadwal).then(function (x) { D = x; PILIH = PILIH.filter(function (k) { return D.terisi.indexOf(k) < 0; }); gambarKursi(); }); });
+      });
+    }
+
+    function eTiket(t) {
+      var st = { Lunas: 'g', Menunggu: 'o', Batal: 'r', Kedaluwarsa: 'r' }[t.status] || 'k';
+      return '<div class="ticket eticket print-area"><div class="main"><div class="head"><b>' + esc(L ? L.nama : '') + '</b><span class="tag ' + st + '">' + esc(t.status === 'Menunggu' ? 'Menunggu pembayaran' : t.status) + '</span></div>' +
+        '<div class="route"><div class="c"><b>' + kodeKota(t.asal) + '</b><small>' + esc(t.asal) + '</small></div><div class="ln"><i>' + IK.bus + '</i><small>' + esc(t.armada) + '</small></div><div class="c r"><b>' + kodeKota(t.tujuan) + '</b><small>' + esc(t.tujuan) + '</small></div></div>' +
+        '<div class="grid"><div><span class="pass-lbl">Tanggal</span><b>' + esc(tglPendek(t.tanggal)) + '</b></div><div><span class="pass-lbl">Berangkat</span><b class="mono">' + esc(t.berangkat) + '</b></div><div><span class="pass-lbl">Tiba</span><b class="mono">' + esc(t.tiba) + (t.tibaBesok ? ' +1' : '') + '</b></div>' +
+        '<div style="grid-column:span 2"><span class="pass-lbl">Titik jemput</span><b style="font-size:14px">' + esc(t.titik || '-') + '</b></div><div><span class="pass-lbl">Plat</span><b class="mono">' + esc(t.plat || 'menyusul') + '</b></div></div>' +
+        '<div class="pax">' + t.penumpang.map(function (p) { return '<span>' + esc(p.nama) + (t.naik.indexOf(p.kursi) >= 0 ? ' <span class="tag g">sudah naik</span>' : '') + '</span><b class="mono">Kursi ' + esc(p.kursi) + '</b>'; }).join('') + '</div></div>' +
+        '<div class="stub"><span class="pass-lbl">Kode booking</span><b class="code" style="font-size:24px">' + esc(t.id) + '</b>' + barcode(36) + '<span class="pass-lbl">Total</span><b>' + rupiah(t.total) + '</b><span class="muted" style="font-size:12px">' + esc(t.metode) + '</span></div></div>';
+    }
+
+    $('#fCek').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target;
+      rpc('cekTiket', f.id.value, f.empat.value).then(function (t) {
+        $('#dpJudul').textContent = 'Tiket ' + t.id; $('#dpBody').innerHTML = eTiket(t) + '<div><button class="btn line" onclick="window.print()">' + IK.printer + 'Cetak / simpan PDF</button></div>'; $('#dPesan').showModal();
+      }).catch(function (e) { toast(e.message, true); });
+    });
+  </script>
+</body>
+</html>
